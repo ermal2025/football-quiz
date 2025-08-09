@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Shoot the Goal Game - Powered Up</title>
+<link rel="stylesheet" href="app.js">
+<style>
+  body {
+    margin: 0;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  canvas {
+    background: #050;
+    border: 3px solid #0f0;
+    box-shadow: 0 0 20px #0f0;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const goalWidth = 300;
+const goalHeight = 10;
+const goalX = (canvas.width - goalWidth) / 2;
+const goalY = 50;
+
+const ballRadius = 10;
+let ballX = canvas.width / 2;
+let ballY = canvas.height - 30;
+let ballSpeedX = 0;
+let ballSpeedY = 0;
+let ballMoving = false;
+
+const goalieWidth = 80;
+const goalieHeight = 20;
+let goalieX = (canvas.width - goalieWidth) / 2;
+const goalieY = goalY + goalHeight + 10;
+const goalieSpeed = 4;
+
+let score = 0;
+let shots = 0;
+const maxShots = 10;
+
+// Mouse moves goalie
+document.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  let mouseX = e.clientX - rect.left;
+  goalieX = mouseX - goalieWidth / 2;
+  if (goalieX < goalX) goalieX = goalX;
+  if (goalieX + goalieWidth > goalX + goalWidth) goalieX = goalX + goalWidth - goalieWidth;
+});
+
+// Shoot ball on click or spacebar
+function shootBall() {
+  if (ballMoving || shots >= maxShots) return;
+  ballSpeedY = -20; // big power up here! (was -8)
+  ballSpeedX = (Math.random() - 0.5) * 15; // bigger horizontal speed (was *6)
+  ballMoving = true;
+  shots++;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') shootBall();
+});
+canvas.addEventListener('click', shootBall);
+
+function drawGoal() {
+  ctx.fillStyle = '#0f0';
+  ctx.fillRect(goalX, goalY, goalWidth, goalHeight);
+  ctx.fillRect(goalX, goalY - 40, 10, 40);
+  ctx.fillRect(goalX + goalWidth - 10, goalY - 40, 10, 40);
+}
+
+function drawGoalie() {
+  ctx.fillStyle = '#0a0';
+  ctx.fillRect(goalieX, goalieY, goalieWidth, goalieHeight);
+}
+
+function drawBall() {
+  ctx.beginPath();
+  ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+  ctx.fillStyle = '#0f0';
+  ctx.fill();
+  ctx.strokeStyle = '#050';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.closePath();
+}
+
+function drawScore() {
+  ctx.fillStyle = '#0f0';
+  ctx.font = '20px monospace';
+  ctx.fillText(`Score: ${score}`, 10, canvas.height - 30);
+  ctx.fillText(`Shots: ${shots}/${maxShots}`, 10, canvas.height - 10);
+}
+
+function resetBall() {
+  ballX = canvas.width / 2;
+  ballY = canvas.height - 30;
+  ballSpeedX = 0;
+  ballSpeedY = 0;
+  ballMoving = false;
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGoal();
+  drawGoalie();
+  drawBall();
+  drawScore();
+
+  if (ballMoving) {
+    ballX += ballSpeedX;
+    ballY += ballSpeedY;
+    ballSpeedY += 0.1; // gravity slow down (lower for longer flight)
+
+    // Goalie collision
+    if (
+      ballY - ballRadius <= goalieY + goalieHeight &&
+      ballY + ballRadius >= goalieY &&
+      ballX + ballRadius >= goalieX &&
+      ballX - ballRadius <= goalieX + goalieWidth
+    ) {
+      resetBall();
+    }
+    // Goal check
+    else if (ballY - ballRadius <= goalY) {
+      if (ballX > goalX + 10 && ballX < goalX + goalWidth - 10) {
+        score++;
+        resetBall();
+      } else {
+        resetBall();
+      }
+    }
+    // Fell below canvas
+    else if (ballY > canvas.height) {
+      resetBall();
+    }
+  }
+
+  // Game over text
+  if (shots >= maxShots && !ballMoving) {
+    ctx.fillStyle = '#0f0';
+    ctx.font = '30px monospace';
+    ctx.fillText(`Game Over! Your score: ${score}`, 80, canvas.height / 2);
+    ctx.font = '20px monospace';
+    ctx.fillText(`Reload the page to play again`, 140, canvas.height / 2 + 30);
+  }
+
+  requestAnimationFrame(update);
+}
+
+update();
+
+</script>
+<a href="https://youtube.com/@xninjafnpro" target="_blank" style="
+  background-color: #FF0000;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  transition: background-color 0.3s ease;
+" onmouseover="this.style.backgroundColor='#cc0000'" onmouseout="this.style.backgroundColor='#FF0000'">
+  Subscribe to my YT Channel
+</a>
+
+</body>
+
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Football Quiz - Welcome</title>
+<style>
+
+  body {
+    background-color: black;
+    color: #00ff00;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    padding-top: 100px;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-size: 50px;
+    text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00, 0 0 40px #00ff00;
+    animation: flicker 2s infinite;
+  }
+
+  p {
+    font-size: 20px;
+    margin-top: 20px;
+    animation: fadeIn 2s ease-in-out;
+  }
+
+  .start-btn {
+    margin-top: 40px;
+    padding: 15px 40px;
+    font-size: 22px;
+    color: black;
+    background: #00ff00;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+    transition: all 0.3s ease;
+  }
+
+  .start-btn:hover {
+    background: black;
+    color: #00ff00;
+    box-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+  }
+
+  @keyframes flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+      text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 20px #00ff00;
+    }
+    20%, 24%, 55% {
+      text-shadow: none;
+    }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<h1> Welcome to the Football Quiz </h1>
+<p>Get ready to test your football knowledge!</p>
+<button style="
+  padding: 15px 40px;
+  font-size: 20px;
+  color: black;
+  background: #00ff00;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+" onclick="window.location.href='quiz.html'">
+  start quiz!
+</button>
+
+
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Football Quiz</title>
+<style>
+    body {
+        background: black;
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding: 20px;
+    }
+    #quiz-container {
+        background: #111;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+        box-shadow: 0 0 20px #00ff00;
+    }
+    button {
+        background: #00ff00;
+        color: black;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 8px;
+        margin: 5px;
+    }
+    button:hover {
+        background: #0f0;
+        box-shadow: 0 0 15px #00ff00;
+    }
+</style>
+</head>
+<body>
+
+<h1>⚽ Football Quiz ⚽</h1>
+<div id="quiz-container">
+    <p id="question"></p>
+    <div id="answers"></div>
+</div>
+
+<script>
+const quiz = [
+    { question: "Who is known as the GOAT of football?", answers: ["Messi", "Cristiano Ronaldo", "Neymar"], correct: 1 },
+    { question: "How many players are in a football team?", answers: ["9", "10", "11"], correct: 2 },
+    { question: "Which country won the 2018 World Cup?", answers: ["France", "Brazil", "Germany"], correct: 0 },
+    { question: "Where was the 2022 World Cup held?", answers: ["Qatar", "Russia", "USA"], correct: 0 },
+    { question: "How long is a standard football match?", answers: ["80 mins", "90 mins", "100 mins"], correct: 1 },
+    { question: "Which club did Ronaldo join in 2021?", answers: ["Manchester United", "Real Madrid", "Juventus"], correct: 0 },
+    { question: "What’s the maximum number of substitutions allowed in a match?", answers: ["3", "5", "7"], correct: 1 },
+    { question: "Which country has won the most World Cups?", answers: ["Brazil", "Italy", "Germany"], correct: 0 },
+    { question: "Which player has scored the most Champions League goals?", answers: ["Messi", "Cristiano Ronaldo", "Lewandowski"], correct: 1 },
+    { question: "Who wears number 7 for Portugal?", answers: ["Cristiano Ronaldo", "Bruno Fernandes", "Pepe"], correct: 0 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+    const q = quiz[currentQuestion];
+    document.getElementById("question").textContent = q.question;
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+    q.answers.forEach((ans, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = ans;
+        btn.onclick = () => {
+            if (i === q.correct) {
+                score++;
+            }
+            currentQuestion++;
+            if (currentQuestion < quiz.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        };
+        answersDiv.appendChild(btn);
+    });
+}
+
+function showResult() {
+    let result = `<h2>You scored ${score}/${quiz.length}</h2>`;
+    result += `<h3>🐐 Cristiano Ronaldo is the GOAT forever! 🐐</h3>`;
+    document.getElementById("quiz-container").innerHTML = result;
+}
+
+loadQuestion();
+</script>
+<button style="
+  padding: 15px 40px;
+  font-size: 20px;
+  color: black;
+  background: #00ff00;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+" onclick="window.location.href='game.html'">
+  start game!
+</button>
+
+</body>
+</html>
+
+
+function shootBall() {
+  if (ballMoving || shots >= maxShots) return;
+  ballSpeedY = -15; // stronger upward speed (was -8)
+  ballSpeedX = (Math.random() - 0.5) * 12; // stronger sideways curve (was *6)
+  ballMoving = true;
+  shots++;
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGoal();
+  drawGoalie();
+  drawBall();
+  drawScore();
+
+  if (ballMoving) {
+    ballX += ballSpeedX;
+    ballY += ballSpeedY;
+    ballSpeedY += 0.12; // gravity slow down, reduced from 0.15 for longer flight
+
+    // Collision checks stay the same...
+    if (
+      ballY - ballRadius <= goalieY + goalieHeight &&
+      ballY + ballRadius >= goalieY &&
+      ballX + ballRadius >= goalieX &&
+      ballX - ballRadius <= goalieX + goalieWidth
+    ) {
+      resetBall();
+    } else if (ballY - ballRadius <= goalY) {
+      if (ballX > goalX + 10 && ballX < goalX + goalWidth - 10) {
+        score++;
+        resetBall();
+      } else {
+        resetBall();
+      }
+    } else if (ballY > canvas.height) {
+      resetBall();
+    }
+  }
+
+  if (shots >= maxShots && !ballMoving) {
+    ctx.fillStyle = '#0f0';
+    ctx.font = '30px monospace';
+    ctx.fillText(`Game Over! Your score: ${score}`, 80, canvas.height / 2);
+    ctx.font = '20px monospace';
+    ctx.fillText(`Reload the page to play again`, 140, canvas.height / 2 + 30);
+  }
+
+  requestAnimationFrame(update);
+}
+
